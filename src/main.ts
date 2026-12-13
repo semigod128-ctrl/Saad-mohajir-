@@ -2,14 +2,21 @@ import {
   ACADEMIC_SNAPSHOT,
   COURSEWORK,
   EDUCATION,
+  ENGINEERING_CREDENTIALS,
+  ENGINEERING_PILLARS,
   PROFILE,
   PROJECTS,
   SKILL_GROUPS,
+  type CourseDomain,
   type ProjectCategory,
   type SkillCategory,
 } from "./data";
 
+type ThemeMode = "light" | "dark";
+
 interface AppState {
+  theme: ThemeMode;
+  courseFilter: CourseDomain;
   projectFilter: ProjectCategory;
   skillFilter: SkillCategory;
   activeProjectId: string | null;
@@ -20,7 +27,15 @@ interface AppState {
   lastSubmittedTopic: string;
 }
 
+const THEME_STORAGE_KEY = "saad-cv-theme";
+
+function detectInitialTheme(): ThemeMode {
+  return document.documentElement.classList.contains("dark") ? "dark" : "light";
+}
+
 const state: AppState = {
+  theme: detectInitialTheme(),
+  courseFilter: "all",
   projectFilter: "all",
   skillFilter: "all",
   activeProjectId: null,
@@ -42,13 +57,45 @@ function escapeHtml(value: string): string {
     .replace(/'/g, "&#39;");
 }
 
+function applyTheme(mode: ThemeMode, persist = true): void {
+  state.theme = mode;
+  document.documentElement.classList.toggle("dark", mode === "dark");
+
+  if (persist) {
+    try {
+      localStorage.setItem(THEME_STORAGE_KEY, mode);
+    } catch {
+      // Ignore storage failures in restricted contexts
+    }
+  }
+
+  const toggleBtn = document.getElementById("theme-toggle-btn");
+  if (toggleBtn) {
+    const isDark = mode === "dark";
+    toggleBtn.setAttribute("aria-pressed", String(isDark));
+    toggleBtn.setAttribute(
+      "aria-label",
+      isDark ? "Switch to light mode" : "Switch to dark mode"
+    );
+    toggleBtn.setAttribute(
+      "title",
+      isDark ? "Switch to light mode" : "Switch to dark mode"
+    );
+  }
+}
+
 function buildPlainTextCv(): string {
   const eduLines = EDUCATION.map(
-    (e) => `- ${e.institution} | ${e.credential} | ${e.gpaLabel} (${e.status})`
+    (e) =>
+      `- ${e.institution} | ${e.credential} | ${e.gpaLabel} (${e.status})\n  Subjects: ${e.subjects.join(", ")}`
   ).join("\n");
 
   const skillLines = SKILL_GROUPS.map(
     (s) => `- ${s.title} (${s.proficiency}): ${s.items.join(", ")}`
+  ).join("\n");
+
+  const courseLines = COURSEWORK.map(
+    (c) => `- ${c.code} ${c.subject}: ${c.application}`
   ).join("\n");
 
   const projLines = PROJECTS.map(
@@ -58,10 +105,11 @@ function buildPlainTextCv(): string {
   return [
     PROFILE.fullName.toUpperCase(),
     `${PROFILE.degree} — ${PROFILE.college}`,
-    `${PROFILE.location} | Phone: ${PROFILE.phone}`,
+    `${PROFILE.location} | Phone: ${PROFILE.phone} | Languages: ${PROFILE.languagesSpoken.join(", ")}`,
     "",
-    "SUMMARY",
+    "PROFILE & OBJECTIVE",
     PROFILE.aboutStatement,
+    PROFILE.careerObjective,
     "",
     "EDUCATION",
     eduLines,
@@ -69,7 +117,10 @@ function buildPlainTextCv(): string {
     "TECHNICAL SKILLS",
     skillLines,
     "",
-    "SELECTED PROJECTS",
+    "CORE UNDERGRADUATE COURSEWORK",
+    courseLines,
+    "",
+    "SELECTED ENGINEERING PROJECTS",
     projLines,
   ].join("\n");
 }
@@ -82,7 +133,7 @@ function renderCvSheetMarkup(): string {
           <h2 class="cv-sheet-name">${escapeHtml(PROFILE.fullName)}</h2>
           <p class="cv-sheet-role">${escapeHtml(PROFILE.degree)} · ${escapeHtml(PROFILE.college)}</p>
           <div class="cv-sheet-contact">
-            ${escapeHtml(PROFILE.location)} <span class="meta-sep">·</span> <span class="mono">${escapeHtml(PROFILE.phone)}</span> <span class="meta-sep">·</span> ${escapeHtml(PROFILE.availability)}
+            ${escapeHtml(PROFILE.location)} <span class="meta-sep">·</span> <span class="mono">${escapeHtml(PROFILE.phone)}</span> <span class="meta-sep">·</span> Languages: ${escapeHtml(PROFILE.languagesSpoken.join(", "))}
           </div>
         </div>
         <img
@@ -94,8 +145,8 @@ function renderCvSheetMarkup(): string {
       </div>
 
       <div class="cv-sec">
-        <h3 class="cv-sec-title">Profile Summary</h3>
-        <p class="case-text">${escapeHtml(PROFILE.aboutStatement)}</p>
+        <h3 class="cv-sec-title">Profile &amp; Career Objective</h3>
+        <p class="case-text">${escapeHtml(PROFILE.aboutStatement)} ${escapeHtml(PROFILE.careerObjective)}</p>
       </div>
 
       <div class="cv-sec">
@@ -106,6 +157,7 @@ function renderCvSheetMarkup(): string {
             <div>
               <div class="cv-edu-inst">${escapeHtml(edu.institution)}</div>
               <div class="cv-edu-deg">${escapeHtml(edu.credential)} · ${escapeHtml(edu.status)}</div>
+              <div class="cv-edu-deg">Key Subjects: ${escapeHtml(edu.subjects.slice(0, 4).join(", "))}</div>
             </div>
             <div class="cv-edu-gpa">${escapeHtml(edu.gpaLabel)}</div>
           </div>
@@ -122,14 +174,14 @@ function renderCvSheetMarkup(): string {
               <span class="cv-proj-name">${escapeHtml(proj.title)} (${escapeHtml(proj.year)})</span>
               <span class="cv-proj-stack">${escapeHtml(proj.stack.join(" · "))}</span>
             </div>
-            <p class="cv-proj-desc">${escapeHtml(proj.summary)}</p>
+            <p class="cv-proj-desc">${escapeHtml(proj.summary)} — ${escapeHtml(proj.outcomes[0])}</p>
           </div>
         `
         ).join("")}
       </div>
 
       <div class="cv-sec">
-        <h3 class="cv-sec-title">Technical Skills &amp; Core Coursework</h3>
+        <h3 class="cv-sec-title">Technical Skills</h3>
         <div class="cv-skills-list">
           ${SKILL_GROUPS.map(
             (group) => `
@@ -141,8 +193,34 @@ function renderCvSheetMarkup(): string {
           ).join("")}
         </div>
       </div>
+
+      <div class="cv-sec">
+        <h3 class="cv-sec-title">Core Computer Science Coursework</h3>
+        <p class="case-text">${escapeHtml(COURSEWORK.map((c) => c.subject).join(" · "))}</p>
+      </div>
     </div>
   `;
+}
+
+function renderCourseworkRows(): string {
+  const filtered =
+    state.courseFilter === "all"
+      ? COURSEWORK
+      : COURSEWORK.filter((c) => c.domain === state.courseFilter);
+
+  return filtered
+    .map(
+      (c) => `
+      <tr>
+        <td class="cell-code">${escapeHtml(c.code)}</td>
+        <td class="cell-strong">${escapeHtml(c.subject)}</td>
+        <td>${escapeHtml(c.domain)}</td>
+        <td>${escapeHtml(c.labWork)}</td>
+        <td>${escapeHtml(c.application)}</td>
+      </tr>
+    `
+    )
+    .join("");
 }
 
 function renderProjectsGrid(): string {
@@ -154,6 +232,34 @@ function renderProjectsGrid(): string {
   return filtered
     .map((proj, index) => {
       const isFeatured = state.projectFilter === "all" && index === 0 && proj.featured;
+      const visualMarkup = proj.image
+        ? `
+          <img
+            class="project-thumb"
+            src="${escapeHtml(proj.image)}"
+            alt="${escapeHtml(proj.imageAlt)}"
+            loading="lazy"
+            referrerpolicy="no-referrer"
+            data-fallback-img
+          />
+          <div class="img-fallback" hidden>
+            <span class="mono">${escapeHtml(proj.categoryLabel)}</span>
+            <span class="img-fallback-title">${escapeHtml(proj.title)}</span>
+          </div>
+        `
+        : `
+          <div class="project-typographic-cover">
+            <div class="typo-cover-top">
+              <span>${escapeHtml(proj.codeSnippet.filename)}</span>
+              <span>${escapeHtml(proj.codeSnippet.language)}</span>
+            </div>
+            <div class="typo-cover-code">${escapeHtml(
+              proj.codeSnippet.code.split("\n").slice(0, 6).join("\n")
+            )}</div>
+            <div class="typo-cover-foot">${escapeHtml(proj.metrics)}</div>
+          </div>
+        `;
+
       return `
         <button
           type="button"
@@ -162,18 +268,7 @@ function renderProjectsGrid(): string {
           aria-label="Inspect case study for ${escapeHtml(proj.title)}"
         >
           <div class="project-thumb-wrap">
-            <img
-              class="project-thumb"
-              src="${escapeHtml(proj.image)}"
-              alt="${escapeHtml(proj.imageAlt)}"
-              loading="lazy"
-              referrerpolicy="no-referrer"
-              data-fallback-img
-            />
-            <div class="img-fallback" hidden>
-              <span class="mono">${escapeHtml(proj.categoryLabel)}</span>
-              <span class="img-fallback-title">${escapeHtml(proj.title)}</span>
-            </div>
+            ${visualMarkup}
           </div>
           <div class="project-body">
             <div class="project-meta">
@@ -184,10 +279,11 @@ function renderProjectsGrid(): string {
               <span>${escapeHtml(proj.role)}</span>
             </div>
             <h3 class="project-title">${escapeHtml(proj.title)}</h3>
+            <p class="project-metrics-line">${escapeHtml(proj.metrics)}</p>
             <p class="project-summary">${escapeHtml(proj.summary)}</p>
             <div class="project-stack">
               <span class="project-stack-text">${escapeHtml(proj.stack.join(" · "))}</span>
-              <span class="project-open-cue">View details &rarr;</span>
+              <span class="project-open-cue">Inspect architecture &rarr;</span>
             </div>
           </div>
         </button>
@@ -212,6 +308,7 @@ function renderSkillsGrid(): string {
         </div>
         <h3 class="skill-title">${escapeHtml(group.title)}</h3>
         <p class="skill-detail">${escapeHtml(group.detail)}</p>
+        <p class="skill-applied"><strong>Applied in:</strong> ${escapeHtml(group.appliedIn)}</p>
         <div class="skill-items">${escapeHtml(group.items.join(" · "))}</div>
       </article>
     `
@@ -227,7 +324,9 @@ function renderContactFormArea(): string {
         <p class="form-confirmation-copy">
           Thank you, ${escapeHtml(state.lastSubmittedName)}. Your ${escapeHtml(
             state.lastSubmittedTopic.toLowerCase()
-          )} message for Mohammad Saad Ullah Mohajir has been validated and prepared. You can also copy the plain-text CV summary or download the printable PDF CV at any time.
+          )} message for Mohammad Saad Ullah Mohajir has been validated. For immediate conversation, you can also call directly at <span class="mono">${escapeHtml(
+            PROFILE.phone
+          )}</span>.
         </p>
         <button type="button" class="btn btn-secondary btn-sm" id="reset-contact-form">
           Send another inquiry
@@ -295,7 +394,7 @@ function renderContactFormArea(): string {
       </div>
 
       <div class="form-footer-row">
-        <p class="form-note">Direct response within 24–48 hours for internship and project inquiries.</p>
+        <p class="form-note">Direct phone contact available at <span class="mono">${escapeHtml(PROFILE.phone)}</span>.</p>
         <button type="submit" class="btn btn-primary">Send Inquiry</button>
       </div>
     </form>
@@ -311,7 +410,7 @@ function renderMainContent(): void {
   const dataCount = PROJECTS.filter((p) => p.category === "data").length;
 
   main.innerHTML = `
-    <!-- Hero Section + 4-Column Academic Snapshot Strip -->
+    <!-- Hero Section + 4-Column Academic Snapshot Strip + Engineering Pillars -->
     <section class="hero-section" id="overview" aria-labelledby="hero-heading">
       <div class="container">
         <div class="hero-split">
@@ -329,7 +428,7 @@ function renderMainContent(): void {
               <button type="button" class="text-action" id="hero-open-cv">
                 Open Printable CV &rarr;
               </button>
-              <a class="text-action" href="#contact">Get in Touch</a>
+              <a class="text-action mono" href="${escapeHtml(PROFILE.phoneHref)}">${escapeHtml(PROFILE.phone)}</a>
             </div>
           </div>
 
@@ -365,6 +464,30 @@ function renderMainContent(): void {
           `
           ).join("")}
         </div>
+
+        <div class="profile-detail-band">
+          <div>
+            <h2 class="profile-objective-title">Engineering Focus &amp; Career Objective</h2>
+            <p class="profile-objective-text">${escapeHtml(PROFILE.careerObjective)}</p>
+            <div class="profile-meta-inline">
+              <span>Languages: ${escapeHtml(PROFILE.languagesSpoken.join(" · "))}</span>
+              <span class="meta-sep" aria-hidden="true">/</span>
+              <span>Based in ${escapeHtml(PROFILE.location)}</span>
+            </div>
+          </div>
+
+          <div class="pillars-grid" aria-label="Core engineering principles">
+            ${ENGINEERING_PILLARS.map(
+              (pillar) => `
+              <div class="pillar-item">
+                <div class="pillar-num">${escapeHtml(pillar.index)}</div>
+                <h3 class="pillar-title">${escapeHtml(pillar.title)}</h3>
+                <p class="pillar-detail">${escapeHtml(pillar.detail)}</p>
+              </div>
+            `
+            ).join("")}
+          </div>
+        </div>
       </div>
     </section>
 
@@ -391,6 +514,7 @@ function renderMainContent(): void {
                   <div class="edu-level">${escapeHtml(edu.level)}</div>
                   <h3 class="edu-institution">${escapeHtml(edu.institution)}</h3>
                   <p class="edu-credential">${escapeHtml(edu.credential)}</p>
+                  <p class="edu-program">${escapeHtml(edu.boardOrProgram)}</p>
                 </div>
                 <div class="edu-score-col">
                   <div class="edu-gpa">${escapeHtml(edu.gpaLabel)}</div>
@@ -398,6 +522,9 @@ function renderMainContent(): void {
                 </div>
                 <div class="edu-details">
                   <p class="edu-focus">${escapeHtml(edu.focus)}</p>
+                  <p class="edu-subjects-line">
+                    <strong>Key Subjects:</strong> ${escapeHtml(edu.subjects.join(" · "))}
+                  </p>
                   <ul class="edu-highlights">
                     ${edu.highlights.map((h) => `<li>${escapeHtml(h)}</li>`).join("")}
                   </ul>
@@ -446,13 +573,24 @@ function renderMainContent(): void {
                     </div>
                   </div>
                 </div>
+                <p class="gpa-footnote">
+                  Currently pursuing B.E. in Computer Science &amp; Engineering at ISL Engineering College with focus on software systems and algorithms.
+                </p>
               </div>
             </div>
           </aside>
         </div>
 
         <div class="coursework-block">
-          <h3 class="subsection-title">Core Computer Science Coursework at ISL Engineering College</h3>
+          <div class="subsection-bar">
+            <h3 class="subsection-title">Core Computer Science Coursework &amp; Lab Work</h3>
+            <div class="segmented-bar" role="group" aria-label="Filter coursework by domain">
+              <button type="button" class="segmented-btn" data-course-filter="all" aria-pressed="${state.courseFilter === "all"}">All (${COURSEWORK.length})</button>
+              <button type="button" class="segmented-btn" data-course-filter="Core Theory" aria-pressed="${state.courseFilter === "Core Theory"}">Core Theory</button>
+              <button type="button" class="segmented-btn" data-course-filter="Systems & Data" aria-pressed="${state.courseFilter === "Systems & Data"}">Systems &amp; Data</button>
+              <button type="button" class="segmented-btn" data-course-filter="Engineering" aria-pressed="${state.courseFilter === "Engineering"}">Engineering</button>
+            </div>
+          </div>
           <div class="data-table-wrap">
             <table class="data-table">
               <thead>
@@ -460,20 +598,12 @@ function renderMainContent(): void {
                   <th scope="col">Code</th>
                   <th scope="col">Course Subject</th>
                   <th scope="col">Domain</th>
-                  <th scope="col">Practical Focus</th>
+                  <th scope="col">Lab Deliverables</th>
+                  <th scope="col">Core Concepts</th>
                 </tr>
               </thead>
-              <tbody>
-                ${COURSEWORK.map(
-                  (c) => `
-                  <tr>
-                    <td class="cell-code">${escapeHtml(c.code)}</td>
-                    <td class="cell-strong">${escapeHtml(c.subject)}</td>
-                    <td>${escapeHtml(c.domain)}</td>
-                    <td>${escapeHtml(c.application)}</td>
-                  </tr>
-                `
-                ).join("")}
+              <tbody id="coursework-tbody">
+                ${renderCourseworkRows()}
               </tbody>
             </table>
           </div>
@@ -487,16 +617,16 @@ function renderMainContent(): void {
         <div class="section-header">
           <div>
             <p class="section-kicker">02. Engineering Portfolio</p>
-            <h2 class="section-title" id="projects-heading">Selected Projects &amp; Implementations</h2>
+            <h2 class="section-title" id="projects-heading">Selected Projects &amp; Technical Case Studies</h2>
             <p class="section-desc">
-              Academic and self-directed software projects demonstrating structured problem solving, database design, and clean frontend engineering. Click any project to inspect its architecture and code.
+              Six academic and self-directed software builds covering web workflows, algorithms, relational databases, OS scheduling, and socket networking. Select any card to read the problem statement, architecture, design trade-offs, and code excerpt.
             </p>
           </div>
           <div class="segmented-bar" role="group" aria-label="Filter projects by category" id="project-filters">
             <button type="button" class="segmented-btn" data-project-filter="all" aria-pressed="${state.projectFilter === "all"}">All (${PROJECTS.length})</button>
             <button type="button" class="segmented-btn" data-project-filter="web" aria-pressed="${state.projectFilter === "web"}">Full-Stack Web (${webCount})</button>
             <button type="button" class="segmented-btn" data-project-filter="systems" aria-pressed="${state.projectFilter === "systems"}">Systems &amp; Algos (${sysCount})</button>
-            <button type="button" class="segmented-btn" data-project-filter="data" aria-pressed="${state.projectFilter === "data"}">Data &amp; DBMS (${dataCount})</button>
+            <button type="button" class="segmented-btn" data-project-filter="data" aria-pressed="${state.projectFilter === "data"}">Data &amp; Net (${dataCount})</button>
           </div>
         </div>
 
@@ -506,15 +636,15 @@ function renderMainContent(): void {
       </div>
     </section>
 
-    <!-- 03. Technical Skills Matrix -->
+    <!-- 03. Technical Skills Matrix & Readiness -->
     <section class="content-section" id="skills" aria-labelledby="skills-heading">
       <div class="container">
         <div class="section-header">
           <div>
             <p class="section-kicker">03. Technical Foundations</p>
-            <h2 class="section-title" id="skills-heading">Skills &amp; Engineering Toolkit</h2>
+            <h2 class="section-title" id="skills-heading">Skills, Tooling &amp; Engineering Readiness</h2>
             <p class="section-desc">
-              Languages, computer science fundamentals, and workflow tools applied across coursework and personal builds.
+              Programming languages, core computer science subjects, and development tooling applied across laboratory work and personal builds.
             </p>
           </div>
           <div class="segmented-bar" role="group" aria-label="Filter skills by category" id="skill-filters">
@@ -528,6 +658,24 @@ function renderMainContent(): void {
         <div class="skills-grid" id="skills-grid">
           ${renderSkillsGrid()}
         </div>
+
+        <div class="credentials-block">
+          <h3 class="subsection-title">Continuous Practice, Lab Strengths &amp; Internship Readiness</h3>
+          <div class="credentials-grid">
+            ${ENGINEERING_CREDENTIALS.map(
+              (item) => `
+              <article class="credential-card">
+                <div class="credential-meta">
+                  <span class="credential-area">${escapeHtml(item.area)}</span>
+                  <span>${escapeHtml(item.context)}</span>
+                </div>
+                <h4 class="credential-title">${escapeHtml(item.title)}</h4>
+                <p class="credential-detail">${escapeHtml(item.detail)}</p>
+              </article>
+            `
+            ).join("")}
+          </div>
+        </div>
       </div>
     </section>
 
@@ -537,9 +685,9 @@ function renderMainContent(): void {
         <div class="section-header">
           <div>
             <p class="section-kicker">04. Connect &amp; Opportunities</p>
-            <h2 class="section-title" id="contact-heading">Internships, Projects &amp; Contact</h2>
+            <h2 class="section-title" id="contact-heading">Internships, Projects &amp; Direct Contact</h2>
             <p class="section-desc">
-              Available for software engineering internships, collaborative builds, and campus technical initiatives.
+              Available for software engineering internships, collaborative student builds, and technical interviews.
             </p>
           </div>
         </div>
@@ -579,7 +727,16 @@ function renderMainContent(): void {
               </div>
               <div class="fact-row">
                 <dt>Phone</dt>
-                <dd><a class="text-action mono" style="min-height:auto;padding:0;" href="${escapeHtml(PROFILE.phoneHref)}">${escapeHtml(PROFILE.phone)}</a></dd>
+                <dd>
+                  <div class="phone-inline-group">
+                    <a class="text-action mono" style="min-height:auto;padding:0;" href="${escapeHtml(PROFILE.phoneHref)}">${escapeHtml(PROFILE.phone)}</a>
+                    <button type="button" class="inline-copy-btn" id="copy-phone-btn">Copy</button>
+                  </div>
+                </dd>
+              </div>
+              <div class="fact-row">
+                <dt>Languages</dt>
+                <dd>${escapeHtml(PROFILE.languagesSpoken.join(" · "))}</dd>
               </div>
               <div class="fact-row">
                 <dt>Location</dt>
@@ -671,6 +828,19 @@ function openProjectModal(projectId: string): void {
   const dialog = document.getElementById("project-modal-dialog");
   if (!modal || !dialog) return;
 
+  const heroMediaHtml = project.image
+    ? `
+      <div class="modal-hero-img-wrap">
+        <img
+          class="modal-hero-img"
+          src="${escapeHtml(project.image)}"
+          alt="${escapeHtml(project.imageAlt)}"
+          referrerpolicy="no-referrer"
+        />
+      </div>
+    `
+    : "";
+
   dialog.innerHTML = `
     <div class="modal-topbar">
       <h2 class="modal-topbar-title" id="project-modal-title">${escapeHtml(project.title)}</h2>
@@ -681,14 +851,7 @@ function openProjectModal(projectId: string): void {
       </div>
     </div>
     <div class="modal-content">
-      <div class="modal-hero-img-wrap">
-        <img
-          class="modal-hero-img"
-          src="${escapeHtml(project.image)}"
-          alt="${escapeHtml(project.imageAlt)}"
-          referrerpolicy="no-referrer"
-        />
-      </div>
+      ${heroMediaHtml}
 
       <div class="project-meta">
         <span>${escapeHtml(project.categoryLabel)}</span>
@@ -701,6 +864,7 @@ function openProjectModal(projectId: string): void {
       </div>
 
       <p class="hero-subtitle" style="margin-top: 8px; max-width: none;">${escapeHtml(project.subtitle)}</p>
+      <p class="project-metrics-line">${escapeHtml(project.metrics)}</p>
 
       <div class="case-grid">
         <div>
@@ -711,6 +875,11 @@ function openProjectModal(projectId: string): void {
           <h3 class="case-label">System Architecture</h3>
           <p class="case-text">${escapeHtml(project.architecture)}</p>
         </div>
+      </div>
+
+      <div class="case-tradeoff-box">
+        <h3 class="case-label">Key Engineering Trade-Off</h3>
+        <p class="case-text">${escapeHtml(project.tradeoffs)}</p>
       </div>
 
       <h3 class="case-label">Key Implementation Outcomes</h3>
@@ -839,6 +1008,16 @@ function closeMobileMenu(): void {
     const label = btn.querySelector(".mobile-menu-label");
     if (label) label.textContent = "Menu";
   }
+}
+
+function updateCourseworkUI(): void {
+  const tbody = document.getElementById("coursework-tbody");
+  if (tbody) {
+    tbody.innerHTML = renderCourseworkRows();
+  }
+  document.querySelectorAll<HTMLButtonElement>("[data-course-filter]").forEach((btn) => {
+    btn.setAttribute("aria-pressed", String(btn.dataset.courseFilter === state.courseFilter));
+  });
 }
 
 function updateProjectListUI(): void {
@@ -991,6 +1170,15 @@ function bindDynamicHandlers(): void {
   document.getElementById("edu-open-cv")?.addEventListener("click", () => openCvModal());
   document.getElementById("contact-open-cv")?.addEventListener("click", () => openCvModal());
 
+  document.getElementById("copy-phone-btn")?.addEventListener("click", async (e) => {
+    const btn = e.currentTarget as HTMLButtonElement;
+    const ok = await copyTextToClipboard(PROFILE.phone);
+    btn.textContent = ok ? "Copied" : "Failed";
+    window.setTimeout(() => {
+      btn.textContent = "Copy";
+    }, 2000);
+  });
+
   document.getElementById("copy-cv-summary")?.addEventListener("click", async () => {
     const feedback = document.getElementById("copy-feedback");
     const ok = await copyTextToClipboard(buildPlainTextCv());
@@ -1002,6 +1190,16 @@ function bindDynamicHandlers(): void {
         feedback.textContent = "";
       }, 3000);
     }
+  });
+
+  document.querySelectorAll<HTMLButtonElement>("[data-course-filter]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const next = btn.dataset.courseFilter as CourseDomain | undefined;
+      if (next && next !== state.courseFilter) {
+        state.courseFilter = next;
+        updateCourseworkUI();
+      }
+    });
   });
 
   document.querySelectorAll<HTMLButtonElement>("[data-project-filter]").forEach((btn) => {
@@ -1058,6 +1256,10 @@ function setupScrollSpy(): void {
 }
 
 function bindGlobalChrome(): void {
+  document.getElementById("theme-toggle-btn")?.addEventListener("click", () => {
+    applyTheme(state.theme === "dark" ? "light" : "dark", true);
+  });
+
   document.getElementById("open-cv-header")?.addEventListener("click", () => openCvModal());
   document.getElementById("open-cv-mobile")?.addEventListener("click", () => openCvModal());
   document.getElementById("mobile-menu-btn")?.addEventListener("click", toggleMobileMenu);
@@ -1086,6 +1288,7 @@ function bindGlobalChrome(): void {
 }
 
 function init(): void {
+  applyTheme(state.theme, false);
   renderMainContent();
   renderFooter();
   renderPrintTarget();

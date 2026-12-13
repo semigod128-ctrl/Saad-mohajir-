@@ -6,7 +6,7 @@
   <title>Mohammad Saad Ullah Mohajir — Computer Science &amp; Engineering CV Portfolio</title>
   <meta
     name="description"
-    content="Professional CV portfolio of Mohammad Saad Ullah Mohajir, Computer Science & Engineering student at ISL Engineering College. Academic record (Vidya Bharathi High School 7.8 GPA, Hayaath Junior College 7.5 GPA), projects, technical skills, and printable CV."
+    content="Detailed professional CV portfolio of Mohammad Saad Ullah Mohajir, Computer Science & Engineering student at ISL Engineering College. Academic record (Vidya Bharathi High School 7.8 GPA, Hayaath Junior College 7.5 GPA), engineering projects, coursework, skills, and printable CV."
   />
   <meta
     property="og:title"
@@ -14,9 +14,20 @@
   />
   <meta
     property="og:description"
-    content="Computer Science & Engineering student at ISL Engineering College. View academic credentials, software projects, skills matrix, and printable CV."
+    content="Computer Science & Engineering student at ISL Engineering College. View complete academic credentials, software projects, coursework, skills matrix, and printable CV."
   />
   <meta property="og:type" content="website" />
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem("saad-cv-theme");
+        var prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+        if (saved === "dark" || (!saved && prefersDark)) {
+          document.documentElement.classList.add("dark");
+        }
+      } catch (e) {}
+    })();
+  </script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
@@ -43,9 +54,34 @@
       </nav>
 
       <div class="header-actions">
+        <button
+          type="button"
+          class="theme-toggle-btn"
+          id="theme-toggle-btn"
+          aria-label="Switch to dark mode"
+          aria-pressed="false"
+          title="Toggle light and dark theme"
+        >
+          <svg class="theme-icon theme-icon--moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+          <svg class="theme-icon theme-icon--sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M12 2v2"></path>
+            <path d="M12 20v2"></path>
+            <path d="m4.93 4.93 1.41 1.41"></path>
+            <path d="m17.66 17.66 1.41 1.41"></path>
+            <path d="M2 12h2"></path>
+            <path d="M20 12h2"></path>
+            <path d="m6.34 17.66-1.41 1.41"></path>
+            <path d="m19.07 4.93-1.41 1.41"></path>
+          </svg>
+        </button>
+
         <button type="button" class="btn btn-primary btn-sm" id="open-cv-header">
           Download CV
         </button>
+
         <button
           type="button"
           class="mobile-menu-btn"
@@ -66,9 +102,11 @@
         <a class="mobile-nav-link" href="#projects">Projects</a>
         <a class="mobile-nav-link" href="#skills">Skills</a>
         <a class="mobile-nav-link" href="#contact">Contact</a>
-        <button type="button" class="btn btn-primary mobile-nav-cta" id="open-cv-mobile">
-          Download / Print CV
-        </button>
+        <div class="mobile-nav-actions">
+          <button type="button" class="btn btn-primary mobile-nav-cta" id="open-cv-mobile">
+            Download / Print CV
+          </button>
+        </div>
       </nav>
     </div>
   </header>
