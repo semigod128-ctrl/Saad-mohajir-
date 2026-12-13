@@ -406,7 +406,8 @@ html.dark .theme-icon--moon {
   .primary-nav {
     display: none;
   }
-  #open-cv-header {
+  #open-cv-header,
+  #back-to-cv-header {
     display: none;
   }
   .mobile-menu-btn {
@@ -2152,3 +2153,240 @@ textarea.form-control {
     -webkit-print-color-adjust: exact;
   }
 }
+
+/* Hero Caption Link */
+.caption-gallery-link {
+  color: var(--accent-text);
+  font-weight: 500;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.caption-gallery-link:hover {
+  text-decoration: underline;
+}
+
+/* Pictures & Media Gallery Page */
+.gallery-hero {
+  padding: 56px 0 80px;
+}
+
+.gallery-header {
+  margin-bottom: 36px;
+}
+
+.gallery-title {
+  font-size: clamp(2rem, 3.6vw, 3rem);
+}
+
+.gallery-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px;
+}
+
+.gallery-card {
+  display: flex;
+  flex-direction: column;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  transition: border-color var(--dur-fast) var(--ease-settle), transform var(--dur-fast) var(--ease-settle);
+}
+
+.gallery-card:hover {
+  border-color: var(--ink);
+  transform: translateY(-2px);
+}
+
+.gallery-img-trigger {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  text-align: left;
+}
+
+.gallery-img-wrap {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  background: var(--surface-subtle);
+  overflow: hidden;
+}
+
+.gallery-img-wrap--portrait {
+  aspect-ratio: 4 / 5;
+}
+
+.gallery-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 420ms var(--ease-settle);
+}
+
+.gallery-card:hover .gallery-img {
+  transform: scale(1.03);
+}
+
+.gallery-card-body {
+  padding: 20px 22px 22px;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  border-top: 1px solid var(--border);
+}
+
+.gallery-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.8125rem;
+  color: var(--ink-muted);
+  margin-bottom: 8px;
+}
+
+.gallery-card-title {
+  margin: 0 0 8px;
+  font-family: var(--font-display);
+  font-size: 1.1875rem;
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: -0.015em;
+  color: var(--ink);
+}
+
+.gallery-card-caption {
+  margin: 0 0 16px;
+  font-size: 0.9rem;
+  line-height: 1.55;
+  color: var(--ink-secondary);
+}
+
+.gallery-card-actions {
+  margin-top: auto;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.gallery-inline-action {
+  min-height: 36px;
+  font-size: 0.84rem;
+}
+
+/* Lightbox Dialog */
+.modal-dialog--lightbox {
+  max-width: 1040px;
+}
+
+.lightbox-heading-group {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.lightbox-counter {
+  font-size: 0.78rem;
+  color: var(--ink-muted);
+}
+
+.lightbox-body {
+  padding: 24px;
+}
+
+.lightbox-stage {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--canvas);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  max-height: 68vh;
+}
+
+.lightbox-img {
+  width: auto;
+  max-width: 100%;
+  max-height: 68vh;
+  object-fit: contain;
+}
+
+.lightbox-footer {
+  margin-top: 20px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.lightbox-caption {
+  margin: 0 0 6px;
+  font-size: 0.95rem;
+  color: var(--ink);
+  max-width: 62ch;
+}
+
+.lightbox-meta {
+  margin: 0;
+  font-size: 0.8125rem;
+  color: var(--ink-muted);
+}
+
+.lightbox-nav-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+@media (max-width: 1024px) {
+  .gallery-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .gallery-hero {
+    padding: 36px 0 56px;
+  }
+  .gallery-grid {
+    grid-template-columns: 1fr;
+  }
+  .lightbox-body {
+    padding: 16px;
+  }
+}
+
+/* GitHub Pages 404 Page */
+.error-page {
+  min-height: calc(100vh - var(--header-h));
+  display: flex;
+  align-items: center;
+  padding: 64px 0;
+}
+
+.error-card {
+  max-width: 620px;
+  padding: 40px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+}
+
+.error-actions {
+  margin-top: 28px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+

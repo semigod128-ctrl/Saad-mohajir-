@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Page Not Found — Mohammad Saad Ullah Mohajir</title>
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem("saad-cv-theme");
+        var prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+        if (saved === "dark" || (!saved && prefersDark)) {
+          document.documentElement.classList.add("dark");
+        }
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,400&family=JetBrains+Mono:wght@400;500&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand-mark" href="./index.html">Mohammad Saad</a>
+      <nav class="primary-nav" aria-label="Primary navigation">
+        <a class="nav-link" href="./index.html#education">Education</a>
+        <a class="nav-link" href="./index.html#projects">Projects</a>
+        <a class="nav-link" href="./index.html#skills">Skills</a>
+        <a class="nav-link" href="./gallery.html">Gallery</a>
+        <a class="nav-link" href="./index.html#contact">Contact</a>
+      </nav>
+      <div class="header-actions">
+        <a class="btn btn-primary btn-sm" href="./index.html">Back to CV</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="error-page">
+    <div class="container">
+      <section class="error-card" aria-labelledby="error-heading">
+        <p class="section-kicker mono">404 · Page Not Found</p>
+        <h1 class="section-title" id="error-heading">This page could not be found.</h1>
+        <p class="section-desc">
+          The link you followed may have moved or is no longer available. Return to Mohammad Saad Ullah Mohajir&apos;s CV portfolio or open the pictures gallery below.
+        </p>
+        <div class="error-actions">
+          <a class="btn btn-primary" href="./index.html">Open CV Portfolio</a>
+          <a class="btn btn-secondary" href="./gallery.html">Open Pictures Gallery</a>
+        </div>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

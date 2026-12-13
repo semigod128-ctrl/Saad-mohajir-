@@ -13,19 +13,19 @@
     availability: "Open for Internships & Software Engineering Roles",
     heroHeadline: "Building dependable software from first principles.",
     heroLead:
-      "I am Mohammad Saad Ullah Mohajir, a Computer Science & Engineering undergraduate at ISL Engineering College focused on data structures, relational database design, systems fundamentals, and responsive web engineering.",
+      "I am Mohammad Saad Ullah Mohajir, a Computer Science & Engineering undergraduate at ISL Engineering College focused on Python, data structures, relational database design, systems fundamentals, and responsive web engineering.",
     aboutStatement:
       "My academic path from Vidya Bharathi High School (7.8 GPA) and Hayaath Junior College (7.5 GPA) to Computer Science & Engineering at ISL Engineering College is centered on writing clear, maintainable code and understanding how software systems behave beneath the abstraction.",
     careerObjective:
-      "Seeking software engineering internships and collaborative engineering projects where strong computer science fundamentals—algorithms, relational SQL modeling, systems thinking, and clean UI craft—deliver measurable value.",
+      "Seeking software engineering internships and collaborative engineering projects where strong computer science fundamentals—Python, algorithms, relational SQL modeling, systems thinking, and clean UI craft—deliver measurable value.",
     languagesSpoken: ["English", "Hindi", "Urdu"],
-    heroImage: "./assets/aistudio/IMG-20261204-WA0004_19bf7739.jpg",
+    heroImage: "./images/portrait-hero.jpg",
     heroImageAlt:
       "Portrait of Mohammad Saad Ullah Mohajir wearing a tailored black suit and light blue collared shirt outdoors in natural daylight.",
-    educationPortrait: "./assets/aistudio/IMG-20261204-WA0002_4c32e78a.jpg",
+    educationPortrait: "./images/portrait-blazer.jpg",
     educationPortraitAlt:
       "Side-profile portrait of Mohammad Saad Ullah Mohajir in a formal dark blazer and light blue shirt.",
-    headshotImage: "./assets/aistudio/IMG-20261204-WA0001_279b7b7f.jpg",
+    headshotImage: "./images/portrait-headshot.jpg",
     headshotAlt:
       "Formal front-facing portrait headshot of Mohammad Saad Ullah Mohajir in a black blazer and light blue dress shirt.",
     phone: "+91 86882 58291",
@@ -213,6 +213,13 @@
       labWork: "UML Modeling, Git Workflows, Unit Testing",
       application: "Requirements engineering, agile iteration, code reviews, and defect tracking",
     },
+    {
+      code: "CSE-310",
+      subject: "Python Programming & Automation",
+      domain: "Engineering",
+      labWork: "Python 3 CLI Tools, HTTP Servers, SQLite & JSON",
+      application: "Scripting, standard-library networking, file parsing, and backend automation",
+    },
   ];
 
   const PROJECTS = [
@@ -225,7 +232,7 @@
       year: "2026",
       role: "Lead Student Developer",
       featured: true,
-      image: "./src/assets/images/project_campushub_ui_1796400015270.jpg",
+      image: "./images/project-campushub.jpg",
       imageAlt:
         "Laptop displaying a clean light-mode academic timetable and semester attendance percentage grid on an architectural desk.",
       stack: ["JavaScript", "HTML/CSS", "Node.js", "PostgreSQL"],
@@ -260,7 +267,7 @@
       categoryLabel: "Systems & Algorithms",
       year: "2026",
       role: "Author & Developer",
-      image: "./src/assets/images/project_pathforge_algo_1796400016140.jpg",
+      image: "./images/project-pathforge.jpg",
       imageAlt:
         "Technical grid illustration of Dijkstra shortest-path algorithm with cobalt blue optimal path connecting graph nodes around obstacles.",
       stack: ["C++", "JavaScript", "Canvas API", "Data Structures"],
@@ -302,7 +309,7 @@
       categoryLabel: "Data & DBMS",
       year: "2025",
       role: "Database & Backend Developer",
-      image: "./src/assets/images/project_libracore_dbms_1796400016017.jpg",
+      image: "./images/project-libracore.jpg",
       imageAlt:
         "Quiet sunlit university engineering library reading room with pale oak shelves and study tables.",
       stack: ["SQL", "Java", "JDBC", "B-Tree Indexing"],
@@ -342,7 +349,7 @@
       categoryLabel: "Systems & Algorithms",
       year: "2025",
       role: "Creator",
-      image: "./src/assets/images/project_termnote_systems_1796400017955.jpg",
+      image: "./images/project-termnote.jpg",
       imageAlt:
         "Compact matte graphite mechanical keyboard beside an open architectural sketchbook displaying a system database schema diagram.",
       stack: ["Python", "SQLite FTS5", "Full-Text Search", "Markdown"],
@@ -463,12 +470,12 @@ if (proc[i].remaining == 0) {
       id: "lang-script",
       category: "languages",
       categoryLabel: "Languages",
-      title: "Python, JavaScript & SQL",
-      proficiency: "Working Knowledge",
-      items: ["Python 3", "JavaScript (ES6+)", "HTML5 / CSS3", "SQL"],
+      title: "Python 3, JavaScript & SQL",
+      proficiency: "Proficient",
+      items: ["Python 3 (Stdlib & CLI)", "JavaScript (ES6+)", "HTML5 / CSS3", "SQL"],
       detail:
-        "Applied across CLI productivity tools, socket diagnostics, responsive web frontends, and normalized relational database queries.",
-      appliedIn: "CampusHub, TermNote, NetProbe",
+        "Applied across Python HTTP servers, SQLite FTS5 indexing, TCP socket diagnostics, responsive web frontends, and normalized relational queries.",
+      appliedIn: "TermNote, NetProbe, Portfolio app.py & CampusHub",
     },
     {
       id: "cs-dsa",
@@ -573,6 +580,7 @@ if (proc[i].remaining == 0) {
     contactSubmitted: false,
     lastSubmittedName: "",
     lastSubmittedTopic: "",
+    lastSubmittedViaPython: false,
   };
 
   let lastFocusedElement = null;
@@ -850,13 +858,16 @@ if (proc[i].remaining == 0) {
 
   function renderContactFormArea() {
     if (state.contactSubmitted) {
+      const deliveryNote = state.lastSubmittedViaPython
+        ? "saved directly via the Python server"
+        : "validated and recorded";
       return `
         <div class="form-confirmation" role="status" aria-live="polite">
           <h3 class="form-confirmation-title">Inquiry recorded</h3>
           <p class="form-confirmation-copy">
             Thank you, ${escapeHtml(state.lastSubmittedName)}. Your ${escapeHtml(
               state.lastSubmittedTopic.toLowerCase()
-            )} message for Mohammad Saad Ullah Mohajir has been validated. For immediate conversation, you can also call directly at <span class="mono">${escapeHtml(
+            )} message for Mohammad Saad Ullah Mohajir has been ${deliveryNote}. For immediate conversation, you can also call directly at <span class="mono">${escapeHtml(
               PROFILE.phone
             )}</span>.
           </p>
@@ -979,8 +990,8 @@ if (proc[i].remaining == 0) {
                 </div>
               </div>
               <figcaption class="hero-photo-caption">
-                <span>${escapeHtml(PROFILE.college)}</span>
-                <span class="mono">B.E. CSE · ${escapeHtml(PROFILE.location)}</span>
+                <span>${escapeHtml(PROFILE.college)} · B.E. CSE</span>
+                <a class="caption-gallery-link" href="./gallery.html">Pictures Gallery &rarr;</a>
               </figcaption>
             </figure>
           </div>
@@ -1317,6 +1328,7 @@ if (proc[i].remaining == 0) {
           <a href="#education">Education</a>
           <a href="#projects">Projects</a>
           <a href="#skills">Skills</a>
+          <a href="./gallery.html">Gallery</a>
           <a href="#contact">Contact</a>
           <button type="button" class="text-action" id="footer-open-cv">Download CV</button>
         </div>
@@ -1650,7 +1662,7 @@ if (proc[i].remaining == 0) {
       });
     }
 
-    form.addEventListener("submit", (event) => {
+    form.addEventListener("submit", async (event) => {
       event.preventDefault();
       const nameVal = nameInput ? nameInput.value.trim() : "";
       const emailVal = emailInput ? emailInput.value.trim() : "";
@@ -1689,9 +1701,30 @@ if (proc[i].remaining == 0) {
         return;
       }
 
+      let savedViaPython = false;
+      try {
+        const res = await fetch("./api/contact", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            name: nameVal,
+            email: emailVal,
+            topic: topicVal,
+            message: msgVal,
+          }),
+        });
+        if (res.ok) {
+          const data = await res.json();
+          savedViaPython = Boolean(data && data.saved);
+        }
+      } catch (_err) {
+        // Static hosting (e.g. GitHub Pages) falls back gracefully to client-side confirmation
+      }
+
       state.contactSubmitted = true;
       state.lastSubmittedName = nameVal;
       state.lastSubmittedTopic = topicVal;
+      state.lastSubmittedViaPython = savedViaPython;
 
       const card = document.getElementById("contact-form-card");
       if (card) {
