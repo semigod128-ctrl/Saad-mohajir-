@@ -1,7 +1,6 @@
 /* ============================================================================
    Mohammad Saad Ullah Mohajir — Detailed CSE CV Portfolio
-   Design Constitution: Swiss Architectural Engineering Monograph
-   Dual Light / Dark Semantic Palette | Bricolage Grotesque + DM Sans + JetBrains Mono
+   Pure CSS Design System (Dual Light / Dark Semantic Palette)
    ============================================================================ */
 
 :root {
@@ -77,7 +76,7 @@ html.dark {
   --border: #26303E;
   --border-strong: #4A596E;
 
-  /* 10% High-Contrast Focal Accent (WCAG AA+ on dark & button fills) */
+  /* 10% High-Contrast Focal Accent */
   --accent: #2563EB;
   --accent-hover: #1D4ED8;
   --accent-text: #60A5FA;
@@ -119,7 +118,6 @@ html {
   text-rendering: optimizeLegibility;
 }
 
-/* Dark mode optical tracking compensation */
 html.dark body {
   letter-spacing: 0.006em;
 }
@@ -171,7 +169,6 @@ textarea {
   outline-offset: 3px;
 }
 
-/* Skip Link */
 .skip-link {
   position: fixed;
   top: -100px;
@@ -190,7 +187,6 @@ textarea {
   top: 12px;
 }
 
-/* Container & Utilities */
 .container {
   width: min(100% - 48px, var(--container-max));
   margin-inline: auto;
@@ -223,9 +219,7 @@ textarea {
   border: 0;
 }
 
-/* ============================================================================
-   Top Bar Contract (Strict 3-Zone One-Row Header)
-   ============================================================================ */
+/* Header */
 .site-header {
   position: sticky;
   top: 0;
@@ -420,9 +414,7 @@ html.dark .theme-icon--moon {
   }
 }
 
-/* ============================================================================
-   Buttons & Interactive Controls
-   ============================================================================ */
+/* Buttons & Controls */
 .btn {
   display: inline-flex;
   align-items: center;
@@ -501,7 +493,6 @@ html.dark .theme-icon--moon {
   border-bottom-color: var(--accent-text);
 }
 
-/* Segmented Filter Controls (Functional Buttons) */
 .segmented-bar {
   display: inline-flex;
   flex-wrap: wrap;
@@ -540,9 +531,7 @@ html.dark .theme-icon--moon {
   box-shadow: var(--segmented-shadow);
 }
 
-/* ============================================================================
-   Hero Split Section + Academic Credentials Strip + Engineering Pillars
-   ============================================================================ */
+/* Hero Section */
 .hero-section {
   padding: 48px 0 44px;
 }
@@ -654,7 +643,6 @@ html.dark .theme-icon--moon {
   color: var(--ink-secondary);
 }
 
-/* 4-Column Academic Snapshot Strip (Full-Width Row Below Hero Split) */
 .snapshot-strip {
   margin-top: 40px;
   display: grid;
@@ -698,7 +686,6 @@ html.dark .theme-icon--moon {
   line-height: 1.4;
 }
 
-/* Detailed Engineering Profile & Pillars Strip */
 .profile-detail-band {
   margin-top: 32px;
   padding-top: 32px;
@@ -790,9 +777,6 @@ html.dark .theme-icon--moon {
     grid-template-columns: 1fr;
     gap: 24px;
   }
-  .pillars-grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
 }
 
 @media (max-width: 720px) {
@@ -817,9 +801,7 @@ html.dark .theme-icon--moon {
   }
 }
 
-/* ============================================================================
-   Shared Section Rhythm
-   ============================================================================ */
+/* Sections */
 .content-section {
   padding: 72px 0;
   border-top: 1px solid var(--border);
@@ -865,9 +847,7 @@ html.dark .theme-icon--moon {
   max-width: 62ch;
 }
 
-/* ============================================================================
-   01. Education & Academic Record
-   ============================================================================ */
+/* Education */
 .education-layout {
   display: grid;
   grid-template-columns: minmax(0, 1.45fr) minmax(0, 0.75fr);
@@ -1147,9 +1127,7 @@ html.dark .theme-icon--moon {
   }
 }
 
-/* ============================================================================
-   02. Selected Engineering Projects (Dynamic Bento Grid)
-   ============================================================================ */
+/* Projects */
 .projects-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1207,7 +1185,6 @@ html.dark .theme-icon--moon {
   transform: scale(1.03);
 }
 
-/* Intentional Typographic Blueprint Cover for Projects 5 & 6 */
 .project-typographic-cover {
   position: relative;
   height: 100%;
@@ -1366,9 +1343,7 @@ html.dark .theme-icon--moon {
   }
 }
 
-/* ============================================================================
-   03. Skills Matrix & Academic Readiness
-   ============================================================================ */
+/* Skills & Readiness */
 .skills-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -1437,7 +1412,6 @@ html.dark .theme-icon--moon {
   line-height: 1.5;
 }
 
-/* Credentials & Practice Ledger */
 .credentials-block {
   margin-top: 56px;
 }
@@ -1504,9 +1478,7 @@ html.dark .theme-icon--moon {
   }
 }
 
-/* ============================================================================
-   04. Contact & Recruiter Summary
-   ============================================================================ */
+/* Contact & Recruiter Summary */
 .contact-layout {
   display: grid;
   grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
@@ -1622,7 +1594,7 @@ html.dark .theme-icon--moon {
   min-height: 22px;
 }
 
-/* Form */
+/* Contact Form */
 .contact-form-card {
   background: var(--surface);
   border: 1px solid var(--border);
@@ -1753,9 +1725,7 @@ textarea.form-control {
   }
 }
 
-/* ============================================================================
-   Footer
-   ============================================================================ */
+/* Footer */
 .site-footer {
   border-top: 1px solid var(--border);
   background: var(--surface);
@@ -1806,9 +1776,7 @@ textarea.form-control {
   text-decoration: underline;
 }
 
-/* ============================================================================
-   Modals (Project Case Study & Printable CV Preview)
-   ============================================================================ */
+/* Modals */
 .modal-backdrop {
   position: fixed;
   inset: 0;
@@ -1990,9 +1958,7 @@ textarea.form-control {
   }
 }
 
-/* ============================================================================
-   Formatted ATS Resume Sheet (Modal Preview + Dedicated @media print)
-   ============================================================================ */
+/* Printable ATS Resume Sheet */
 .cv-sheet {
   background: var(--surface);
   color: var(--ink);
@@ -2154,7 +2120,6 @@ textarea.form-control {
   }
 }
 
-/* Dedicated Print Stylesheet: Always prints crisp black-on-white ATS CV even if Dark Mode is active */
 @media print {
   html,
   html.dark,
